@@ -113,6 +113,12 @@ window.dash = (function () {
   .sw-big.sw-bad, .sw-delta .sw-bad, .sw-bad { color: var(--coral); }
   .sw-kpi.sw-hero { background: linear-gradient(135deg, var(--navy), var(--navy-2)); border-color: var(--navy); }
   .sw-kpi.sw-hero .sw-label, .sw-kpi.sw-hero .sw-big { color: #fff; }
+  .sw-hero-sub { font-size: 12px; color: rgba(255,255,255,.72); }
+  .sw-kpi.sw-hero .sw-split b { font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; margin-left: 2px; }
+  .sw-kpi.sw-hero .sw-split > span { white-space: nowrap; }
+  .sw-kpi.sw-hero .sw-split .sw-sw[data-c="1"] { background: #7DA2E6 !important; }
+  .sw-kpi.sw-hero .sw-split > span + span { margin-left: 14px; }
+  .sw-kpi.sw-hero .sw-split .sw-sw { border-radius: 50%; border-color: rgba(255,255,255,.7); margin-right: 5px; vertical-align: 0; }
   .sw-kpi.sw-hero .sw-delta { display: inline-block; align-self: flex-start; margin-top: 6px; color: var(--teal-3); background: rgba(255,255,255,.12); padding: 3px 10px; border-radius: var(--pill); font-weight: 600; }
   .sw-num { font-variant-numeric: tabular-nums; font-weight: 700; }
   .sw-pair { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; margin-top: 8px; }
@@ -367,12 +373,11 @@ window.dash = (function () {
   <div class="sw-band" id="kpi-broadcast">
     <div class="sw-bandhead sw-sechead"><div class="sw-sec-t"><span class="sw-sec-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/></svg></span><h2>วัดผลบรอดแคสต์: Content ให้ความรู้ เทียบ Promotion</h2></div><span class="sw-period" data-draw="plabel">—</span></div>
     <div class="sw-kpis">
-      <div class="sw-kpi" id="kpi-bc-count">
-        <span class="sw-label">จำนวนบรอดแคสต์ (ครั้ง)</span>
-        <div class="sw-pair">
-          <span class="k"><i class="sw-sw" data-c="0"></i>Content</span><span class="n" data-draw="kv" data-none="0" data-source="bc_year_type" data-col="key" data-k="{y}-Content" data-field="broadcasts">—</span>
-          <span class="k"><i class="sw-sw" data-c="1"></i>Promotion</span><span class="n" data-draw="kv" data-none="0" data-source="bc_year_type" data-col="key" data-k="{y}-Promotion" data-field="broadcasts">—</span>
-        </div>
+      <div class="sw-kpi sw-hero" id="kpi-bc-count">
+        <span class="sw-label">จำนวนบรอดแคสต์ทั้งหมด (ครั้ง)</span>
+        <span class="sw-big" data-draw="kv" data-none="0" data-source="bc_year_type" data-col="key" data-field="broadcasts" data-ks="{y}-Content,{y}-Promotion">—</span>
+        <span class="sw-hero-sub">ยอดรวมจำนวนครั้ง Content + Promotion</span>
+        <span class="sw-delta sw-split"><span><i class="sw-sw" data-c="0"></i>Content <b data-draw="kv" data-none="0" data-source="bc_year_type" data-col="key" data-field="broadcasts" data-k="{y}-Content">—</b></span><span><i class="sw-sw" data-c="1"></i>Promotion <b data-draw="kv" data-none="0" data-source="bc_year_type" data-col="key" data-field="broadcasts" data-k="{y}-Promotion">—</b></span></span>
       </div>
       <div class="sw-kpi" id="kpi-bc-open">
         <span class="sw-label">อัตราเปิดอ่าน (เปิด ÷ ส่งถึง)</span>
@@ -775,6 +780,12 @@ dash.draw('kv', function (el) {
   var key = tpl.replace('{y}', SW.year());
   var r = dash.data(src);
   if (r.status !== 'ok') { el.textContent = '—'; return; }
+  var ks = el.getAttribute('data-ks');
+  if (ks) {
+    var rows = ks.split(',').map(function (k) { k = k.replace('{y}', SW.year()); return r.data.find(function (d) { return String(d[col]) === k; }); }).filter(Boolean);
+    el.textContent = rows.length ? SW.fmt(d3.sum(rows, function (d) { return +d[f] || 0; }), fm) : (el.getAttribute('data-none') || '—');
+    return;
+  }
   var row = r.data.find(function (d) { return String(d[col]) === key; });
   el.classList.remove('sw-good', 'sw-bad');
   if (!row) {
