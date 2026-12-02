@@ -134,11 +134,21 @@ window.dash = (function () {
   .sw-dn-l .t span { color: var(--muted); font-variant-numeric: tabular-nums; }
   .sw-dn-l .m { color: var(--muted); font-size: 11.5px; padding-left: 16px; font-variant-numeric: tabular-nums; }
   .sw-fmt-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .sw-blkgrid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
+  .sw-blkpanel { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .sw-blkpanel h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .sw-blkpanel + .sw-blkpanel { border-top: 1px solid var(--line); padding-top: 16px; }
+  @media (min-width: 760px) {
+    .sw-blkgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+    .sw-blkpanel { padding: 0 18px; }
+    .sw-blkpanel:first-child { padding-left: 0; }
+    .sw-blkpanel:last-child { padding-right: 0; }
+    .sw-blkpanel + .sw-blkpanel { border-top: 0; padding-top: 0; border-left: 1px solid var(--line); }
+  }
   .sw-heatblk { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   @media (min-width: 1400px) {
     .sw-heatblk { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-    .sw-heatblk #blocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; }
-    .sw-heatblk #blocks > .sw-card { display: flex; flex-direction: column; }
+    .sw-heatblk #blocks { flex: 1; }
     .sw-heatblk #blocks .sw-chart { flex: 1 1 auto; }
   }
   .sw-row > .sw-half { flex: 1 1 calc(50% - 8px); min-width: min(100%, 320px); }
@@ -437,21 +447,21 @@ window.dash = (function () {
   </div>
 
   <!-- Blocks around broadcasts -->
-  <div class="sw-band" id="blocks-band">
-    <div class="sw-bandhead"><h2>บล็อกหลังส่งบรอดแคสต์</h2><span class="sw-period" data-draw="blkNote">—</span></div>
-    <div class="sw-row" id="blocks">
-      <div class="sw-card" id="fig-blk-compare">
-        <h3>บล็อกเฉลี่ยต่อวัน: วันส่ง เทียบ วันปกติ</h3>
+  <div class="sw-card sw-blkcard" id="blocks-band">
+    <div class="sw-bandhead"><h3>บล็อกหลังส่งบรอดแคสต์</h3><span class="sw-period" data-draw="blkNote">—</span></div>
+    <div class="sw-blkgrid" id="blocks">
+      <div class="sw-blkpanel" id="fig-blk-compare">
+        <h4>บล็อกเฉลี่ยต่อวัน: วันส่ง เทียบ วันปกติ</h4>
         <div class="sw-chart" data-draw="blkCompare" data-source="bc_blocks"></div>
         <span class="sw-note">วันที่ไม่มีบรอดแคสต์ = ไม่มีการส่งตั้งแต่วันก่อนหน้าจนถึง 2 วันหลัง · ใช้ช่วงเวลาที่เลือกด้านบน</span>
       </div>
-      <div class="sw-card" id="fig-blk-year">
-        <h3>บล็อกต่อผู้รับ 1,000 คน รายปี</h3>
+      <div class="sw-blkpanel" id="fig-blk-year">
+        <h4>บล็อกต่อผู้รับ 1,000 คน รายปี</h4>
         <div class="sw-chart" data-draw="blkYear" data-source="bc_blocks"></div>
         <span class="sw-note">นับบล็อกในวันส่งและวันถัดไป ÷ จำนวนผู้รับรวม · ปี 2020 ส่งข้อความซ้ำหลายรอบต่อวัน</span>
       </div>
-      <div class="sw-card" id="fig-blk-type">
-        <h3>บล็อกต่อผู้รับ 1,000 คน ตามประเภทข้อความ</h3>
+      <div class="sw-blkpanel" id="fig-blk-type">
+        <h4>บล็อกต่อผู้รับ 1,000 คน ตามประเภทข้อความ</h4>
         <div class="sw-chart" data-draw="blkType" data-source="bc_blocks"></div>
         <span class="sw-note">ชี้ที่แท่งเพื่อดูบล็อกเฉลี่ยต่อวันส่ง · ใช้ช่วงเวลาที่เลือกด้านบน</span>
       </div>
