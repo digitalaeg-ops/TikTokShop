@@ -122,6 +122,16 @@ window.dash = (function () {
   @media (min-width: 1400px) { .sw-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .sw table tr.sw-grp td { font-weight: 600; color: var(--ink); background: #f4f6fa; font-size: 12.5px; }
   .sw td.fmt { white-space: nowrap; }
+  .sw-donuts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+  .sw-dn { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+  .sw-dn-h { align-self: stretch; text-align: center; font-weight: 600; font-size: 13px; color: var(--ink); }
+  .sw-dn svg { display: block; overflow: visible; }
+  .sw-dn-num { font-size: 22px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .sw-dn-l { list-style: none; margin: 0; padding: 0; align-self: stretch; display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; }
+  .sw-dn-l .t { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
+  .sw-dn-l .t b { font-weight: 600; color: var(--ink); margin-right: 6px; }
+  .sw-dn-l .t span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sw-dn-l .m { color: var(--muted); font-size: 11.5px; padding-left: 16px; font-variant-numeric: tabular-nums; }
   .sw-fmt-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .sw-heatblk { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   @media (min-width: 1400px) {
@@ -387,14 +397,14 @@ window.dash = (function () {
   <div class="sw-row" id="formats">
     <div class="sw-card" id="fig-fmt-count">
       <h3>จำนวนบรอดแคสต์ตามรูปแบบข้อความ LINE</h3>
-      <div class="sw-legend"><span><i class="sw-sw" style="background:#F2A33A"></i>Card message</span><span><i class="sw-sw" style="background:#7B61C9"></i>Rich message</span><span><i class="sw-sw" style="background:#3BA3E0"></i>Rich video</span><span><i class="sw-sw" style="background:#c3ccda"></i>รูปภาพ</span></div>
+      <div class="sw-legend"><span><i class="sw-sw" style="background:#006673"></i>Card message</span><span><i class="sw-sw" style="background:#2E9C98"></i>Rich message</span><span><i class="sw-sw" style="background:#7FCDC5"></i>Rich video</span><span><i class="sw-sw" style="background:#C9E9E5"></i>รูปภาพ</span></div>
       <div class="sw-chart" data-draw="fmtStack" data-source="bc_fmt_count"></div>
       <span class="sw-note">Card message = การ์ดเลื่อนได้หลายใบ · Rich message = รูปใหญ่กดได้ · ไม่มีบรอดแคสต์ที่เป็นข้อความตัวอักษรอย่างเดียว</span>
     </div>
     <div class="sw-card sw-wide" id="fig-fmt-perf">
       <h3>ผลตามรูปแบบข้อความ LINE แยกประเภทเนื้อหา</h3>
-      <div class="sw-chart" data-draw="fmtBars" data-source="bc_fmt_type"></div>
-      <span class="sw-note">ชี้ที่แท่งเพื่อดูรายละเอียด · ใช้ช่วงเวลาที่เลือกด้านบน · CTR และคลิกต่อคนเปิดคิดจากบรอดแคสต์ที่ LINE แสดงยอดคลิก (ตั้งแต่ 20 คนขึ้นไป) · Rich video มียอดคลิกให้ดูเพียง 2 ครั้ง</span>
+      <div class="sw-chart" data-draw="fmtDonuts" data-source="bc_fmt_type"></div>
+      <span class="sw-note">สัดส่วนตามจำนวนครั้งที่ส่ง · ชี้ที่กราฟเพื่อดูรายละเอียด · ใช้ช่วงเวลาที่เลือกด้านบน · CTR และคลิกต่อคนเปิดคิดจากบรอดแคสต์ที่ LINE แสดงยอดคลิก (ตั้งแต่ 20 คนขึ้นไป) · Rich video มียอดคลิกให้ดูเพียง 2 ครั้ง</span>
     </div>
   </div>
 
@@ -605,7 +615,7 @@ window.SW = (function () {
   var DAYS = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
   function wd(s) { var p = String(s).slice(0, 10).split('-'); var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return (dt.getUTCDay() + 6) % 7; }
   function dayName(s) { var i = wd(s); return isNaN(i) ? '' : DAYS[i]; }
-  var ALL = ['kv', 'plabel', 'fmtStack', 'fmtBars', 'blkNote', 'blkCompare', 'blkYear', 'blkType', 'dEnd', 'dStart', 'srcNote', 'srcBars', 'srcStack', 'heatmap', 'hmNote', 'promoRows', 'promoNote', 'friendsLine', 'yearBars', 'countStack', 'rateLine', 'bcRows', 'bcCount', 'bcAvg'];
+  var ALL = ['kv', 'plabel', 'fmtStack', 'fmtDonuts', 'blkNote', 'blkCompare', 'blkYear', 'blkType', 'dEnd', 'dStart', 'srcNote', 'srcBars', 'srcStack', 'heatmap', 'hmNote', 'promoRows', 'promoNote', 'friendsLine', 'yearBars', 'countStack', 'rateLine', 'bcRows', 'bcCount', 'bcAvg'];
   function redraw() { ALL.forEach(function (n) { dash.draw(n); }); }
   return { C: C, h: h, thumb: thumb, wd: wd, dayName: dayName, num: num, pct: pct, signed: signed, fmt: fmt, year: year, rows: rows, textW: textW, tip: tip, TYPE: TYPE, color: color, bad: bad, svg: svg, redraw: redraw };
 })();
@@ -1023,7 +1033,7 @@ dash.draw('srcStack', function (el) {
 window.SWfmt = {
   KEYS: ['Card', 'Rich', 'Video', 'Image'],
   NAME: { Card: 'Card message', Rich: 'Rich message', Video: 'Rich video', Image: 'รูปภาพ' },
-  COL: { Card: '#F2A33A', Rich: '#7B61C9', Video: '#3BA3E0', Image: '#c3ccda' }
+  COL: { Card: '#006673', Rich: '#2E9C98', Video: '#7FCDC5', Image: '#C9E9E5' }  // SANWA logo green tones
 };
 
 dash.draw('fmtStack', function (el) {
@@ -1057,72 +1067,51 @@ dash.draw('fmtStack', function (el) {
     .attr('x', function (d) { return x(d.year) + x.bandwidth() / 2; }).attr('y', function (d) { return y(d.total) - 5; }).text(function (d) { return d.total; });
 });
 
-dash.draw('fmtBars', function (el) {
+dash.draw('fmtDonuts', function (el) {
   var data = SW.rows(el, 'bc_fmt_type'); if (!data) return;
   el.replaceChildren();
   var y = SW.year();
   var L = data.filter(function (d) { return String(d.year) === y; });
   var groups = [['all', 'ทุกประเภทเนื้อหา'], ['Content', 'Content ให้ความรู้'], ['Promotion', 'Promotion'], ['Other', 'อื่นๆ']];
-  var lines = [];
-  groups.forEach(function (g) {
-    var R = L.filter(function (d) { return d.type === g[0]; }).sort(function (a, b) { return SWfmt.KEYS.indexOf(a.fmt) - SWfmt.KEYS.indexOf(b.fmt); });
-    if (!R.length) return;
-    lines.push({ hdr: g[1] });
-    R.forEach(function (d) { lines.push({ d: d }); });
-  });
-  if (!lines.length) { var e = document.createElement('p'); e.className = 'sw-note'; e.textContent = 'ไม่มีบรอดแคสต์ในช่วงที่เลือก'; el.appendChild(e); return; }
-  var M = [['open_rate', 'อัตราเปิดอ่าน', 1], ['ctr', 'CTR', 2], ['click_to_open', 'คลิกต่อคนเปิด', 1]];
-  var W0 = el.clientWidth || 400, cols = W0 >= 640 ? 3 : 1;
-  var rowH = 24, hdrH = 28, titleH = 24, gapX = 22, gapY = 18;
-  var bodyH = lines.reduce(function (s, l) { return s + (l.hdr ? hdrH : rowH); }, 0);
-  var blockH = titleH + bodyH, nBlocks = cols === 3 ? 1 : 3;
-  var H = blockH * nBlocks + (nBlocks - 1) * gapY + 4;
-  var o = SW.svg(el, H, 'กราฟแท่งอัตราเปิดอ่าน CTR และคลิกต่อคนเปิด แยกตามรูปแบบข้อความ LINE และประเภทเนื้อหา'), svg = o.s, W = o.W;
-  var name = function (d) { return SWfmt.NAME[d.fmt] || d.fmt; };
-  var cnt = function (d) { return SW.num(d.broadcasts) + ' ครั้ง'; };
-  var lw = Math.min(W * 0.5, d3.max(lines, function (l) {
-    return l.hdr ? SW.textW(svg, l.hdr, 'sw-lbl') : 16 + SW.textW(svg, name(l.d) + ' · ' + cnt(l.d), 'sw-lbl-m');
-  }) + 14);
-  var vw = SW.textW(svg, '00.00%', 'sw-lbl') + 6;
-  var pw = cols === 3 ? (W - lw - gapX * 2) / 3 : W - lw;
+  var wrap = document.createElement('div'); wrap.className = 'sw-donuts'; el.appendChild(wrap);
   var tp = SW.tip(el);
-  var tipLines = function (d) {
-    return [name(d) + ' · ' + (SW.TYPE[d.type] || 'ทุกประเภทเนื้อหา'), cnt(d) + ' · ส่งถึง ' + SW.num(d.delivered) + ' คน',
+  var name = function (d) { return SWfmt.NAME[d.fmt] || d.fmt; };
+  var tipLines = function (d, tot) {
+    return [name(d) + ' · ' + (SW.TYPE[d.type] || 'ทุกประเภทเนื้อหา'),
+      SW.num(d.broadcasts) + ' ครั้ง (' + Math.round(d.broadcasts / tot * 100) + '%) · ส่งถึง ' + SW.num(d.delivered) + ' คน',
       'อัตราเปิดอ่าน ' + SW.pct(d.open_rate, 1), 'CTR ' + (SW.bad(d.ctr) ? '— (คลิกต่ำกว่า 20 คน)' : SW.pct(d.ctr, 2)),
       'คลิกต่อคนเปิด ' + (SW.bad(d.click_to_open) ? '—' : SW.pct(d.click_to_open, 1))];
   };
-  M.forEach(function (m, i) {
-    var ox = cols === 3 ? lw + i * (pw + gapX) : lw, oy = cols === 3 ? 0 : i * (blockH + gapY);
-    var showLabels = cols === 1 || i === 0;
-    var vals = lines.filter(function (l) { return l.d && !SW.bad(l.d[m[0]]); }).map(function (l) { return +l.d[m[0]]; });
-    var x = d3.scaleLinear().domain([0, d3.max(vals) || 1]).range([0, Math.max(10, pw - vw)]);
-    var gp = svg.append('g').attr('transform', 'translate(0,' + oy + ')');
-    gp.append('text').attr('class', 'sw-lbl').attr('x', ox).attr('y', 14).text(m[1]);
-    var yy = titleH;
-    lines.forEach(function (l) {
-      if (l.hdr) {
-        if (showLabels) {
-          gp.append('line').attr('x1', 0).attr('x2', cols === 3 ? W : W).attr('y1', yy + 2).attr('y2', yy + 2).style('stroke', 'var(--line)');
-          gp.append('text').attr('class', 'sw-lbl').attr('x', 0).attr('y', yy + hdrH / 2 + 3).attr('dy', '0.35em').text(l.hdr);
-        }
-        yy += hdrH; return;
-      }
-      var d = l.d, cy = yy + rowH / 2, v = d[m[0]];
-      var row = gp.append('g').on('pointermove', function (ev) { tp.show(ev, tipLines(d)); }).on('pointerleave', function () { tp.hide(); });
-      if (showLabels) {
-        row.append('rect').attr('x', 0).attr('y', cy - 5).attr('width', 10).attr('height', 10).attr('rx', 2).style('fill', SWfmt.COL[d.fmt]);
-        var t = row.append('text').attr('class', 'sw-lbl-m').attr('x', 16).attr('y', cy).attr('dy', '0.35em');
-        t.append('tspan').style('fill', 'var(--ink)').text(name(d));
-        t.append('tspan').text(' · ' + cnt(d));
-      }
-      row.append('rect').attr('x', ox).attr('y', cy - rowH / 2).attr('width', pw).attr('height', rowH).style('fill', 'transparent');
-      if (SW.bad(v)) {
-        row.append('text').attr('class', 'sw-lbl-m').attr('x', ox).attr('y', cy).attr('dy', '0.35em').text('—');
-      } else {
-        row.append('rect').attr('x', ox).attr('y', cy - 7).attr('width', Math.max(1, x(+v))).attr('height', 14).attr('rx', 3).style('fill', SWfmt.COL[d.fmt]);
-        row.append('text').attr('class', 'sw-lbl').attr('x', ox + x(+v) + 5).attr('y', cy).attr('dy', '0.35em').text(SW.pct(v, m[2]));
-      }
-      yy += rowH;
+  groups.forEach(function (g) {
+    var R = L.filter(function (d) { return d.type === g[0]; }).sort(function (a, b) { return SWfmt.KEYS.indexOf(a.fmt) - SWfmt.KEYS.indexOf(b.fmt); });
+    var cell = document.createElement('div'); cell.className = 'sw-dn'; wrap.appendChild(cell);
+    var h = document.createElement('div'); h.className = 'sw-dn-h'; h.textContent = g[1]; cell.appendChild(h);
+    if (!R.length) { var e = document.createElement('p'); e.className = 'sw-note'; e.textContent = 'ไม่มีบรอดแคสต์ในช่วงที่เลือก'; cell.appendChild(e); return; }
+    var tot = d3.sum(R, function (d) { return +d.broadcasts; });
+    var S = Math.round(Math.max(120, Math.min(170, cell.clientWidth || 170))), r = S / 2;
+    var svg = d3.select(cell).append('svg').attr('width', S).attr('height', S).attr('viewBox', '0 0 ' + S + ' ' + S)
+      .attr('role', 'img').attr('aria-label', 'กราฟโดนัทสัดส่วนรูปแบบข้อความ LINE ของ ' + g[1]);
+    var gg = svg.append('g').attr('transform', 'translate(' + r + ',' + r + ')');
+    var arcs = d3.pie().sort(null).value(function (d) { return +d.broadcasts; })(R);
+    var arc = d3.arc().innerRadius(r * 0.62).outerRadius(r - 2).padAngle(R.length > 1 ? 0.012 : 0);
+    gg.selectAll('path').data(arcs).join('path').attr('d', arc)
+      .style('fill', function (d) { return SWfmt.COL[d.data.fmt]; }).style('stroke', 'var(--surface)').style('stroke-width', 1)
+      .on('pointermove', function (ev, d) { tp.show(ev, tipLines(d.data, tot)); })
+      .on('pointerleave', function () { tp.hide(); });
+    gg.append('text').attr('class', 'sw-dn-num').attr('text-anchor', 'middle').attr('dy', '0.05em').text(SW.num(tot));
+    gg.append('text').attr('class', 'sw-lbl-m').attr('text-anchor', 'middle').attr('dy', '1.45em').text('ครั้ง');
+    var ul = document.createElement('ul'); ul.className = 'sw-dn-l'; cell.appendChild(ul);
+    R.forEach(function (d) {
+      var li = document.createElement('li');
+      var top = document.createElement('div'); top.className = 't';
+      var sw = document.createElement('i'); sw.className = 'sw-fmt-sw'; sw.style.background = SWfmt.COL[d.fmt];
+      var b = document.createElement('b'); b.textContent = name(d);
+      var n = document.createElement('span'); var pp = d.broadcasts / tot * 100; n.textContent = SW.num(d.broadcasts) + ' ครั้ง · ' + (pp > 0 && pp < 1 ? '<1' : Math.round(pp)) + '%';
+      top.append(sw, b, n);
+      var m = document.createElement('div'); m.className = 'm';
+      m.textContent = 'เปิดอ่าน ' + SW.pct(d.open_rate, 1) + ' · CTR ' + (SW.bad(d.ctr) ? '—' : SW.pct(d.ctr, 2)) +
+        ' · คลิกต่อคนเปิด ' + (SW.bad(d.click_to_open) ? '—' : SW.pct(d.click_to_open, 1));
+      li.append(top, m); ul.appendChild(li);
     });
   });
 });
@@ -1378,7 +1367,7 @@ dash.runAll();
     t = setTimeout(function () {
       if (window.innerWidth === w) return;
       w = window.innerWidth;
-      ['friendsLine', 'yearBars', 'countStack', 'rateLine', 'genderDonut', 'heatmap', 'pyramid', 'areaBars', 'srcBars', 'srcStack', 'blkCompare', 'blkYear', 'blkType', 'fmtStack', 'fmtBars'].forEach(function (n) { dash.draw(n); });
+      ['friendsLine', 'yearBars', 'countStack', 'rateLine', 'genderDonut', 'heatmap', 'pyramid', 'areaBars', 'srcBars', 'srcStack', 'blkCompare', 'blkYear', 'blkType', 'fmtStack', 'fmtDonuts'].forEach(function (n) { dash.draw(n); });
     }, 150);
   });
 })();
