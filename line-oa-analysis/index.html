@@ -116,8 +116,10 @@ window.dash = (function () {
   .sw-row { display: flex; flex-wrap: wrap; gap: 16px; }
   .sw-row > .sw-card { flex: 1 1 300px; }
   .sw-row > .sw-wide { flex: 2 1 460px; }
-  .sw-row5 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-  @media (min-width: 1400px) { .sw-row5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .sw-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 760px) { .sw-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .sw-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1400px) { .sw-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .sw-row > .sw-half { flex: 1 1 calc(50% - 8px); min-width: min(100%, 320px); }
   .sw-chart { position: relative; min-height: 200px; width: 100%; }
   .sw-chart.sw-tall { min-height: 240px; }
@@ -229,8 +231,8 @@ window.dash = (function () {
     </div>
   </div>
 
-  <!-- Friends + audience: one row of five -->
-  <div class="sw-row sw-row5" id="audience">
+  <!-- Friends + acquisition: one row of four -->
+  <div class="sw-grid sw-grid4" id="friends">
     <div class="sw-card" id="fig-friends-trend">
       <h3>เพื่อน · ส่งถึงได้ · บล็อก รายเดือน</h3>
       <div class="sw-legend">
@@ -250,6 +252,22 @@ window.dash = (function () {
       <div class="sw-chart" data-draw="yearBars" data-source="friends_yearly"></div>
       <span class="sw-note">ปี 2026 นับถึง 2 ธ.ค.</span>
     </div>
+    <div class="sw-card" id="fig-src">
+      <h3>เพิ่มเพื่อนจากช่องทางไหน</h3>
+      <span class="sw-sub" data-draw="srcNote">—</span>
+      <div class="sw-chart" data-draw="srcBars" data-source="friend_source"></div>
+      <span class="sw-note">จำนวนครั้งที่แอดเพื่อนในช่วงที่เลือก แยกตามช่องทางที่ LINE บันทึก · บัญชียังไม่ได้ตั้งค่าแท็กช่องทาง จึงแยก URL/QR แต่ละอันไม่ได้</span>
+    </div>
+    <div class="sw-card" id="fig-src-year">
+      <h3>ช่องทางการเพิ่มเพื่อนรายปี</h3>
+      <div class="sw-legend" data-draw="srcLegend"></div>
+      <div class="sw-chart" data-draw="srcStack" data-source="friend_source"></div>
+      <span class="sw-note">ปี 2020 เริ่ม 18 มี.ค. · ปี 2026 ถึง 1 ธ.ค. · แถบสีเข้มคือปีที่เลือก</span>
+    </div>
+  </div>
+
+  <!-- Audience profile: one row of three -->
+  <div class="sw-grid sw-grid3" id="audience">
     <div class="sw-card" id="fig-gender">
       <h3>สัดส่วนเพศของผู้ติดตาม</h3>
       <div class="sw-legend">
@@ -273,22 +291,6 @@ window.dash = (function () {
       <h3>ภูมิภาคของผู้ติดตาม</h3>
       <div class="sw-chart sw-tall" data-draw="areaBars" data-source="demo_area"></div>
       <span class="sw-note">% ของเพื่อน ณ 20 พ.ย. 2026</span>
-    </div>
-  </div>
-
-  <!-- Friend acquisition channels -->
-  <div class="sw-row" id="sources">
-    <div class="sw-card" id="fig-src">
-      <h3>เพิ่มเพื่อนจากช่องทางไหน</h3>
-      <span class="sw-sub" data-draw="srcNote">—</span>
-      <div class="sw-chart" data-draw="srcBars" data-source="friend_source"></div>
-      <span class="sw-note">จำนวนครั้งที่แอดเพื่อนในช่วงที่เลือก แยกตามช่องทางที่ LINE บันทึก · บัญชียังไม่ได้ตั้งค่าแท็กช่องทาง จึงแยก URL/QR แต่ละอันไม่ได้</span>
-    </div>
-    <div class="sw-card sw-wide" id="fig-src-year">
-      <h3>ช่องทางการเพิ่มเพื่อนรายปี</h3>
-      <div class="sw-legend" data-draw="srcLegend"></div>
-      <div class="sw-chart" data-draw="srcStack" data-source="friend_source"></div>
-      <span class="sw-note">ปี 2020 เริ่ม 18 มี.ค. · ปี 2026 ถึง 1 ธ.ค. · แถบสีเข้มคือปีที่เลือก</span>
     </div>
   </div>
 
