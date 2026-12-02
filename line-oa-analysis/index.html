@@ -467,6 +467,15 @@ window.dash = (function () {
           <option value="Other">อื่นๆ</option>
         </select>
       </label>
+      <label for="sw-bc-fmt">รูปแบบข้อความ
+        <select class="dash-select" id="sw-bc-fmt">
+          <option value="" selected>ทุกรูปแบบ</option>
+          <option value="Card">Card message</option>
+          <option value="Rich">Rich message</option>
+          <option value="Video">Rich video</option>
+          <option value="Image">รูปภาพ</option>
+        </select>
+      </label>
       <label for="sw-bc-sort">เรียงตาม
         <select class="dash-select" id="sw-bc-sort">
           <option value="ctr">CTR สูงสุด</option>
@@ -609,7 +618,7 @@ document.querySelectorAll('.sw-sw').forEach(function (e) {
 document.querySelectorAll('#sw-hm-type, #sw-hm-metric').forEach(function (s) {
   s.addEventListener('change', function () { dash.draw('heatmap'); dash.draw('hmNote'); });
 });
-document.querySelectorAll('#sw-bc-type, #sw-bc-sort').forEach(function (s) {
+document.querySelectorAll('#sw-bc-type, #sw-bc-fmt, #sw-bc-sort').forEach(function (s) {
   s.addEventListener('change', function () { dash.draw('bcRows'); dash.draw('bcCount'); dash.draw('bcAvg'); });
 });
 </script>
@@ -1232,9 +1241,10 @@ dash.draw('promoRows', function (tb) {
 window.SWlist = function () {
   var r = dash.data('broadcasts');
   if (r.status !== 'ok') return null;
-  var tEl = document.getElementById('sw-bc-type'), sEl = document.getElementById('sw-bc-sort');
+  var tEl = document.getElementById('sw-bc-type'), sEl = document.getElementById('sw-bc-sort'), fEl = document.getElementById('sw-bc-fmt');
+  var f = fEl ? fEl.value : '';
   var t = tEl ? tEl.value : '', yr = SW.year(), s = sEl ? sEl.value : 'ctr';
-  var L = r.data.filter(function (d) { return (!t || d.type === t) && (yr === 'all' || String(d.year) === yr); });
+  var L = r.data.filter(function (d) { return (!t || d.type === t) && (!f || d.fmt === f) && (yr === 'all' || String(d.year) === yr); });
   L.sort(function (a, b) {
     if (s === 'date') return a.sentDate < b.sentDate ? 1 : -1;
     if (s === 'dateasc') return a.sentDate < b.sentDate ? -1 : a.sentDate > b.sentDate ? 1 : 0;
