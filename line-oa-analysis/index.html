@@ -127,6 +127,8 @@ window.dash = (function () {
   @media (min-width: 1400px) {
     .sw-heatblk { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
     .sw-heatblk #blocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; }
+    .sw-heatblk #blocks > .sw-card { display: flex; flex-direction: column; }
+    .sw-heatblk #blocks .sw-chart { flex: 1 1 auto; }
   }
   .sw-row > .sw-half { flex: 1 1 calc(50% - 8px); min-width: min(100%, 320px); }
   .sw-chart { position: relative; min-height: 200px; width: 100%; }
@@ -453,7 +455,6 @@ window.dash = (function () {
         <span class="sw-note">ชี้ที่แท่งเพื่อดูบล็อกเฉลี่ยต่อวันส่ง · ใช้ช่วงเวลาที่เลือกด้านบน</span>
       </div>
     </div>
-    <span class="sw-note">ตัวเลขเป็นบล็อกสุทธิ (บล็อกลบปลดบล็อก) รายวัน · LINE ไม่บอกบล็อกต่อข้อความโดยตรง จึงประมาณจากวันที่ส่ง · ส่งติดกันหลายวันจะแยกไม่ได้ว่าบล็อกเพราะข้อความไหน · จำนวนต่อวันน้อย (ราว 1 คน) ให้ดูแนวโน้มมากกว่าตัวเลขเป๊ะ</span>
   </div>
   </div>
 
@@ -522,6 +523,7 @@ window.dash = (function () {
       <h3>Note</h3>
       <p id="takeaway">ปี 2026 (ถึง 2 ธ.ค.) เพื่อนเพิ่มสุทธิ <b class="sw-num" data-draw="v" data-fmt="signed" data-source="friends_yearly" data-field="net_adds" data-where="year=2026">—</b> คน แต่ถูกบล็อกเพิ่ม <b class="sw-num" data-draw="v" data-source="friends_yearly" data-field="blocks_added" data-where="year=2026">—</b> คน · ทั้งช่วง 2020–2026 Content ให้ความรู้ได้อัตราคลิก <b class="sw-num" data-draw="v" data-fmt="pct2" data-source="bc_year_type" data-field="ctr" data-where="key=all-Content">—</b> เทียบ Promotion <b class="sw-num" data-draw="v" data-fmt="pct2" data-source="bc_year_type" data-field="ctr" data-where="key=all-Promotion">—</b></p>
       <span class="sw-sub">ข้อมูลจาก LINE OA Manager · เพื่อนและบรอดแคสต์ 1 ม.ค. 2020 – 2 ธ.ค. 2026 · บรอดแคสต์ 619 ครั้ง · ช่องทางเพิ่มเพื่อน 18 มี.ค. 2020 – 1 ธ.ค. 2026 · คุณสมบัติผู้ติดตาม ณ 20 พ.ย. 2026</span>
+      <span class="sw-sub"><b>บล็อกหลังส่งบรอดแคสต์:</b> ตัวเลขเป็นบล็อกสุทธิ (บล็อกลบปลดบล็อก) รายวัน · LINE ไม่บอกบล็อกต่อข้อความโดยตรง จึงประมาณจากวันที่ส่ง · ส่งติดกันหลายวันจะแยกไม่ได้ว่าบล็อกเพราะข้อความไหน · จำนวนต่อวันน้อย (ราว 1 คน) ให้ดูแนวโน้มมากกว่าตัวเลขเป๊ะ</span>
     </div>
     <div class="sw-card sw-find sw-wide" id="findings">
       <h3>วิเคราะห์และเสนอแนะ</h3>
@@ -1102,7 +1104,9 @@ window.SWblk = {
   rows: function () { var r = dash.data('bc_blocks'); return r.status === 'ok' ? r.data : null; },
   get: function (rows, y, g) { return rows.find(function (d) { return String(d.year) === y && d.group === g; }); },
   TYPE: { Content: 'Content ให้ความรู้', Promotion: 'Promotion', Mixed: 'ส่งหลายประเภทในวันเดียว', Other: 'อื่นๆ' },
-  TCOL: { Content: '#0AA89E', Promotion: '#234E9C', Mixed: '#E0A030', Other: '#c3ccda' }
+  TCOL: { Content: '#0AA89E', Promotion: '#234E9C', Mixed: '#E0A030', Other: '#c3ccda' },
+  // in the heatmap row (wide screens) the chart box is stretched to the row height: use it
+  h: function (el) { var c = el.clientHeight; return window.matchMedia('(min-width: 1400px)').matches && c > 200 ? c : SW.h(el); }
 };
 
 dash.draw('blkNote', function (el) {
@@ -1118,7 +1122,7 @@ dash.draw('blkCompare', function (el) {
   var y = SW.year();
   var D = [['quiet', 'วันที่ไม่มีบรอดแคสต์', '#c3ccda'], ['d0', 'วันส่งบรอดแคสต์', '#E24C46'], ['d1', 'วันถัดไปหลังส่ง', '#f19a96']]
     .map(function (k) { var r = SWblk.get(data, y, k[0]); return { g: k[0], label: k[1], color: k[2], v: r && !SW.bad(r.avg) ? +r.avg : null, days: r ? +r.days : 0 }; });
-  var H = SW.h(el), mt = 22, mb = 34, o = SW.svg(el, H, 'กราฟแท่งบล็อกเฉลี่ยต่อวัน วันที่ไม่มีบรอดแคสต์ วันส่ง และวันถัดไป'), svg = o.s, W = o.W;
+  var H = SWblk.h(el), mt = 22, mb = 34, o = SW.svg(el, H, 'กราฟแท่งบล็อกเฉลี่ยต่อวัน วันที่ไม่มีบรอดแคสต์ วันส่ง และวันถัดไป'), svg = o.s, W = o.W;
   var x = d3.scaleBand().domain(D.map(function (d) { return d.g; })).range([0, W]).padding(0.35);
   var yv = d3.scaleLinear().domain([0, Math.max(0.5, d3.max(D, function (d) { return d.v || 0; }))]).nice().range([H - mb, mt]);
   var tp = SW.tip(el);
@@ -1138,7 +1142,7 @@ dash.draw('blkYear', function (el) {
   el.replaceChildren();
   var D = data.filter(function (d) { return d.group === 'all' && d.year !== 'all'; })
     .map(function (d) { return { y: String(d.year), v: +d.per1k, n: +d.days, b: +d.blocks }; }).sort(function (a, b) { return a.y < b.y ? -1 : 1; });
-  var H = SW.h(el), mt = 22, mb = 24, o = SW.svg(el, H, 'กราฟแท่งบล็อกต่อผู้รับ 1,000 คน รายปี'), svg = o.s, W = o.W, sel = SW.year();
+  var H = SWblk.h(el), mt = 22, mb = 24, o = SW.svg(el, H, 'กราฟแท่งบล็อกต่อผู้รับ 1,000 คน รายปี'), svg = o.s, W = o.W, sel = SW.year();
   var x = d3.scaleBand().domain(D.map(function (d) { return d.y; })).range([0, W]).padding(0.3);
   var yv = d3.scaleLinear().domain([0, d3.max(D, function (d) { return d.v; })]).nice().range([H - mb, mt]);
   svg.append('g').attr('class', 'sw-axis').attr('transform', 'translate(0,' + (H - mb) + ')').call(d3.axisBottom(x).tickSizeOuter(0));
@@ -1158,11 +1162,11 @@ dash.draw('blkType', function (el) {
   var D = ['Content', 'Promotion', 'Mixed', 'Other'].map(function (g) { var r = SWblk.get(data, y, g); return r ? { g: g, label: SWblk.TYPE[g], v: +r.per1k, avg: +r.avg, n: +r.days } : null; })
     .filter(function (d) { return d && !isNaN(d.v); });
   if (!D.length) { var e = document.createElement('p'); e.className = 'sw-note'; e.textContent = 'ไม่มีข้อมูลในช่วงที่เลือก'; el.appendChild(e); return; }
-  var rowH = 38, H = D.length * rowH + 6, o = SW.svg(el, H, 'กราฟแท่งบล็อกต่อผู้รับ 1,000 คน แยกตามประเภทบรอดแคสต์'), svg = o.s, W = o.W;
+  var full = SWblk.h(el), rowH = Math.max(38, Math.min(64, (full - 6) / D.length)), H = Math.max(D.length * rowH + 6, el.clientHeight > 200 && window.matchMedia('(min-width: 1400px)').matches ? full : 0), o = SW.svg(el, H, 'กราฟแท่งบล็อกต่อผู้รับ 1,000 คน แยกตามประเภทบรอดแคสต์'), svg = o.s, W = o.W;
   var lw = Math.min(W * 0.45, d3.max(D, function (d) { return SW.textW(svg, d.label, 'sw-lbl-m'); }) + 10);
   var vw = SW.textW(svg, '0.00 (000 วัน)', 'sw-lbl') + 6;
   var x = d3.scaleLinear().domain([0, d3.max(D, function (d) { return d.v; })]).range([0, Math.max(10, W - lw - vw)]);
-  var yb = d3.scaleBand().domain(D.map(function (d) { return d.g; })).range([0, H - 6]).padding(0.28);
+  var top0 = Math.max(0, (H - D.length * rowH) / 2), yb = d3.scaleBand().domain(D.map(function (d) { return d.g; })).range([top0, top0 + D.length * rowH]).padding(0.28);
   var tp = SW.tip(el);
   var g = svg.selectAll('g.r').data(D).join('g').attr('class', 'r').attr('transform', function (d) { return 'translate(0,' + yb(d.g) + ')'; })
     .on('pointermove', function (ev, d) { tp.show(ev, [d.label, 'บล็อก ' + d.v.toFixed(2) + ' ต่อผู้รับ 1,000 คน', 'เฉลี่ย ' + d.avg.toFixed(2) + ' คน ต่อวันส่ง (วันส่ง+วันถัดไป)', SW.num(d.n) + ' วันส่ง']); })
