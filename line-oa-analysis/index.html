@@ -123,6 +123,11 @@ window.dash = (function () {
   .sw table tr.sw-grp td { font-weight: 600; color: var(--ink); background: #f4f6fa; font-size: 12.5px; }
   .sw td.fmt { white-space: nowrap; }
   .sw-fmt-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .sw-heatblk { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  @media (min-width: 1400px) {
+    .sw-heatblk { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .sw-heatblk #blocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; }
+  }
   .sw-row > .sw-half { flex: 1 1 calc(50% - 8px); min-width: min(100%, 320px); }
   .sw-chart { position: relative; min-height: 200px; width: 100%; }
   .sw-chart.sw-tall { min-height: 240px; }
@@ -402,6 +407,8 @@ window.dash = (function () {
     </div>
   </div>
 
+  <!-- Heatmap + blocks after broadcasts: one row on wide screens -->
+  <div class="sw-heatblk" id="heat-blocks">
   <!-- Day x time heatmap -->
   <div class="sw-card" id="fig-heat">
     <h3>วันและช่วงเวลาที่ส่งบรอดแคสต์</h3>
@@ -447,6 +454,7 @@ window.dash = (function () {
       </div>
     </div>
     <span class="sw-note">ตัวเลขเป็นบล็อกสุทธิ (บล็อกลบปลดบล็อก) รายวัน · LINE ไม่บอกบล็อกต่อข้อความโดยตรง จึงประมาณจากวันที่ส่ง · ส่งติดกันหลายวันจะแยกไม่ได้ว่าบล็อกเพราะข้อความไหน · จำนวนต่อวันน้อย (ราว 1 คน) ให้ดูแนวโน้มมากกว่าตัวเลขเป๊ะ</span>
+  </div>
   </div>
 
   <!-- Broadcast list -->
