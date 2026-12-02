@@ -95,14 +95,12 @@ window.dash = (function () {
   .sw-sub { color: var(--muted); font-size: 12px; }
 
   .sw-band { display: flex; flex-direction: column; gap: 10px; }
-  .sw-sechead { align-items: center; background: linear-gradient(135deg, #004F59, #006673); border-radius: var(--radius);
-    padding: 12px 18px; box-shadow: var(--shadow); margin-top: 6px; }
+  .sw-sechead { align-items: center; margin-top: 10px; padding-bottom: 10px; border-bottom: 2px solid var(--line); }
   .sw-sec-t { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .sw-sec-ic { width: 36px; height: 36px; border-radius: 10px; display: inline-grid; place-items: center; flex: none;
-    background: rgba(255,255,255,.14); color: var(--teal-5); }
-  .sw .sw-sechead h2 { color: #fff; font-size: 19px; line-height: 1.3; text-wrap: balance; }
-  .sw-sechead .sw-period { color: var(--teal-5); background: rgba(255,255,255,.14); padding: 4px 12px; border-radius: var(--pill); font-weight: 600; }
-  @media (max-width: 600px) { .sw .sw-sechead h2 { font-size: 16.5px; } .sw-sec-ic { width: 32px; height: 32px; } }
+    background: linear-gradient(135deg, #004F59, #006673); color: #fff; box-shadow: 0 2px 6px rgba(0,102,115,.22); }
+  .sw .sw-sechead h2 { color: #006673; font-size: 20px; line-height: 1.3; text-wrap: balance; }
+  @media (max-width: 600px) { .sw .sw-sechead h2 { font-size: 17px; } .sw-sec-ic { width: 32px; height: 32px; } }
   .sw-bandhead { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; }
   .sw-period { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .sw-kpis { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
@@ -273,7 +271,7 @@ window.dash = (function () {
   <div class="sw-band" id="kpi-friends">
     <div class="sw-bandhead sw-sechead"><div class="sw-sec-t"><span class="sw-sec-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M19 8v6M16 11h6"/></svg></span><h2>สถิติการเพิ่มเพื่อน</h2></div><span class="sw-period" data-draw="plabel">—</span></div>
     <div class="sw-kpis">
-      <div class="sw-kpi" id="kpi-contacts">
+      <div class="sw-kpi sw-hero" id="kpi-contacts">
         <span class="sw-label">เพื่อนทั้งหมด ถึงวันที่ <span data-draw="dEnd">—</span></span>
         <span class="sw-big" data-draw="kv" data-source="friends_yearly" data-col="year" data-field="contacts_end">—</span>
         <span class="sw-delta">ณ <span data-draw="dStart">—</span> มี <span data-draw="kv" data-source="friends_yearly" data-col="year" data-field="contacts_start">—</span> คน</span>
