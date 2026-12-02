@@ -397,7 +397,7 @@ window.dash = (function () {
   <div class="sw-row" id="formats">
     <div class="sw-card" id="fig-fmt-count">
       <h3>จำนวนบรอดแคสต์ตามรูปแบบข้อความ LINE</h3>
-      <div class="sw-legend"><span><i class="sw-sw" style="background:#1A3C78"></i>Card message</span><span><i class="sw-sw" style="background:#006673"></i>Rich message</span><span><i class="sw-sw" style="background:#2E9C98"></i>Rich video</span><span><i class="sw-sw" style="background:#C9E9E5"></i>รูปภาพ</span></div>
+      <div class="sw-legend"><span><i class="sw-sw" style="background:#234E9C"></i>Card message</span><span><i class="sw-sw" style="background:#0AA89E"></i>Rich message</span><span><i class="sw-sw" style="background:#7ED3CC"></i>Rich video</span><span><i class="sw-sw" style="background:#d5dbe6"></i>รูปภาพ</span></div>
       <div class="sw-chart" data-draw="fmtStack" data-source="bc_fmt_count"></div>
       <span class="sw-note">Card message = การ์ดเลื่อนได้หลายใบ · Rich message = รูปใหญ่กดได้ · ไม่มีบรอดแคสต์ที่เป็นข้อความตัวอักษรอย่างเดียว</span>
     </div>
@@ -1033,7 +1033,7 @@ dash.draw('srcStack', function (el) {
 window.SWfmt = {
   KEYS: ['Card', 'Rich', 'Video', 'Image'],
   NAME: { Card: 'Card message', Rich: 'Rich message', Video: 'Rich video', Image: 'รูปภาพ' },
-  COL: { Card: '#1A3C78', Rich: '#006673', Video: '#2E9C98', Image: '#C9E9E5' }  // Card = dark navy, others SANWA logo greens
+  COL: { Card: '#234E9C', Rich: '#0AA89E', Video: '#7ED3CC', Image: '#d5dbe6' }  // same tones as the gender donut (SW.C)
 };
 
 dash.draw('fmtStack', function (el) {
