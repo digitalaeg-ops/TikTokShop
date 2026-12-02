@@ -204,7 +204,7 @@ window.dash = (function () {
   .sw .dash-select { background-color: var(--surface-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--pill); font-size: 13px; }
   .sw .dash-select:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 
-  #notes > #takeaway-card { align-self: flex-start; }
+  #notes > .sw-notecol { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px; align-self: flex-start; }
   .sw-hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .sw-hd-ic { width: 30px; height: 30px; border-radius: 9px; display: inline-grid; place-items: center; flex: none;
     background: var(--accent-soft); color: var(--teal-dark); }
@@ -549,11 +549,27 @@ window.dash = (function () {
 
   <!-- Note + analysis -->
   <div class="sw-row" id="notes">
+    <div class="sw-notecol">
     <div class="sw-card sw-insight" id="takeaway-card">
       <div class="sw-hd"><span class="sw-hd-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><h3>Note</h3></div>
       <p id="takeaway">ปี 2026 (ถึง 2 ธ.ค.) เพื่อนเพิ่มสุทธิ <b class="sw-num" data-draw="v" data-fmt="signed" data-source="friends_yearly" data-field="net_adds" data-where="year=2026">—</b> คน แต่ถูกบล็อกเพิ่ม <b class="sw-num" data-draw="v" data-source="friends_yearly" data-field="blocks_added" data-where="year=2026">—</b> คน · ทั้งช่วง 2020–2026 Content ให้ความรู้ได้อัตราคลิก <b class="sw-num" data-draw="v" data-fmt="pct2" data-source="bc_year_type" data-field="ctr" data-where="key=all-Content">—</b> เทียบ Promotion <b class="sw-num" data-draw="v" data-fmt="pct2" data-source="bc_year_type" data-field="ctr" data-where="key=all-Promotion">—</b></p>
       <span class="sw-sub">ข้อมูลจาก LINE OA Manager · เพื่อนและบรอดแคสต์ 1 ม.ค. 2020 – 2 ธ.ค. 2026 · บรอดแคสต์ 619 ครั้ง · ช่องทางเพิ่มเพื่อน 18 มี.ค. 2020 – 1 ธ.ค. 2026 · คุณสมบัติผู้ติดตาม ณ 20 พ.ย. 2026</span>
       <span class="sw-sub"><b>บล็อกหลังส่งบรอดแคสต์:</b> ตัวเลขเป็นบล็อกสุทธิ (บล็อกลบปลดบล็อก) รายวัน · LINE ไม่บอกบล็อกต่อข้อความโดยตรง จึงประมาณจากวันที่ส่ง · ส่งติดกันหลายวันจะแยกไม่ได้ว่าบล็อกเพราะข้อความไหน · จำนวนต่อวันน้อย (ราว 1 คน) ให้ดูแนวโน้มมากกว่าตัวเลขเป๊ะ</span>
+    </div>
+    <details id="method">
+      <summary>วิธีแยกประเภทและข้อควรระวังของข้อมูล</summary>
+      <ul>
+        <li>อ่านข้อความจริงของบรอดแคสต์ทั้ง 619 ครั้งจาก LINE OA Manager แล้วแยกเป็น Content ให้ความรู้ (ทิปส์ ถาม-ตอบ เคล็ดลับ แนะนำสินค้า/สินค้าใหม่ โฆษณาแบรนด์ ที่ไม่มีข้อเสนอราคา), Promotion (โปร ลด แถม ส่งฟรี ปิดโปร ชวนเติมสต็อก) และอื่นๆ (ประกาศ วันสำคัญ เตือนภัย)</li>
+        <li>ข้อความที่มีทั้งบทความและลิงก์โปรท้ายข้อความ จัดตามหัวข้อหลักของข้อความ</li>
+        <li>ปี 2020 ส่งข้อความเดียวกันแบบแบ่งกลุ่ม (กลุ่มละประมาณ 150–2,800 คน) อัตราของปี 2020 จึงสูงกว่าปีอื่นและเทียบกันได้ไม่ตรงนัก</li>
+        <li>LINE ไม่แสดงจำนวนคลิกที่ต่ำกว่า 20 คน CTR จึงคำนวณจากบรอดแคสต์ที่มีตัวเลขคลิกเท่านั้น</li>
+        <li>บรอดแคสต์ที่ส่งไม่ถึง 14 วัน (24 พ.ย. – 1 ธ.ค. 2026) LINE ยังนับยอดเปิดและคลิกเพิ่มอยู่ ตัวเลขจะเพิ่มขึ้นอีกเล็กน้อย</li>
+        <li>ช่องทางการเพิ่มเพื่อนมาจากแท็บ “ช่องทางการเพิ่มเพื่อน” ของ LINE OA Manager (เริ่มเก็บ 15 มี.ค. 2020) นับทุกครั้งที่แอด รวมคนที่บล็อกแล้วกลับมาแอดใหม่ จึงไม่เท่ากับเพื่อนเพิ่มสุทธิ</li>
+        <li>บล็อกหลังส่งบรอดแคสต์: ใช้บล็อกสุทธิรายวัน (2 ม.ค. 2020 – 2 ธ.ค. 2026) เทียบวันที่ส่ง นับบล็อกวันส่ง + วันถัดไป (ถ้าวันถัดไปไม่ได้ส่งอีก) แล้วหารด้วยผู้รับรวมของวันนั้น</li>
+        <li>รูปแบบข้อความ LINE อ่านจากชนิดของบอลลูนในแต่ละบรอดแคสต์ (Card message = การ์ดแบบเลื่อน, Rich message = รูปภาพกดได้, Rich video, รูปภาพ) ถ้าส่งหลายบอลลูน นับตามบอลลูนหลัก ส่วนข้อความตัวอักษรที่แนบมาไม่นับเป็นรูปแบบแยก</li>
+        <li>“เพื่อนทั้งหมด” รวมผู้ที่บล็อกแล้ว · “ส่งถึงได้” คือเพื่อนที่ยังรับข้อความได้และ LINE ระบุคุณสมบัติได้</li>
+      </ul>
+    </details>
     </div>
     <div class="sw-card sw-find sw-wide" id="findings">
       <div class="sw-hd"><span class="sw-hd-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><h3>วิเคราะห์และเสนอแนะ</h3><span class="sw-hd-sub">7 ประเด็น · สิ่งที่พบและสิ่งที่ควรทำ</span></div>
@@ -622,20 +638,6 @@ window.dash = (function () {
     </div>
   </div>
 
-  <details id="method">
-    <summary>วิธีแยกประเภทและข้อควรระวังของข้อมูล</summary>
-    <ul>
-      <li>อ่านข้อความจริงของบรอดแคสต์ทั้ง 619 ครั้งจาก LINE OA Manager แล้วแยกเป็น Content ให้ความรู้ (ทิปส์ ถาม-ตอบ เคล็ดลับ แนะนำสินค้า/สินค้าใหม่ โฆษณาแบรนด์ ที่ไม่มีข้อเสนอราคา), Promotion (โปร ลด แถม ส่งฟรี ปิดโปร ชวนเติมสต็อก) และอื่นๆ (ประกาศ วันสำคัญ เตือนภัย)</li>
-      <li>ข้อความที่มีทั้งบทความและลิงก์โปรท้ายข้อความ จัดตามหัวข้อหลักของข้อความ</li>
-      <li>ปี 2020 ส่งข้อความเดียวกันแบบแบ่งกลุ่ม (กลุ่มละประมาณ 150–2,800 คน) อัตราของปี 2020 จึงสูงกว่าปีอื่นและเทียบกันได้ไม่ตรงนัก</li>
-      <li>LINE ไม่แสดงจำนวนคลิกที่ต่ำกว่า 20 คน CTR จึงคำนวณจากบรอดแคสต์ที่มีตัวเลขคลิกเท่านั้น</li>
-      <li>บรอดแคสต์ที่ส่งไม่ถึง 14 วัน (24 พ.ย. – 1 ธ.ค. 2026) LINE ยังนับยอดเปิดและคลิกเพิ่มอยู่ ตัวเลขจะเพิ่มขึ้นอีกเล็กน้อย</li>
-      <li>ช่องทางการเพิ่มเพื่อนมาจากแท็บ “ช่องทางการเพิ่มเพื่อน” ของ LINE OA Manager (เริ่มเก็บ 15 มี.ค. 2020) นับทุกครั้งที่แอด รวมคนที่บล็อกแล้วกลับมาแอดใหม่ จึงไม่เท่ากับเพื่อนเพิ่มสุทธิ</li>
-      <li>บล็อกหลังส่งบรอดแคสต์: ใช้บล็อกสุทธิรายวัน (2 ม.ค. 2020 – 2 ธ.ค. 2026) เทียบวันที่ส่ง นับบล็อกวันส่ง + วันถัดไป (ถ้าวันถัดไปไม่ได้ส่งอีก) แล้วหารด้วยผู้รับรวมของวันนั้น</li>
-      <li>รูปแบบข้อความ LINE อ่านจากชนิดของบอลลูนในแต่ละบรอดแคสต์ (Card message = การ์ดแบบเลื่อน, Rich message = รูปภาพกดได้, Rich video, รูปภาพ) ถ้าส่งหลายบอลลูน นับตามบอลลูนหลัก ส่วนข้อความตัวอักษรที่แนบมาไม่นับเป็นรูปแบบแยก</li>
-      <li>“เพื่อนทั้งหมด” รวมผู้ที่บล็อกแล้ว · “ส่งถึงได้” คือเพื่อนที่ยังรับข้อความได้และ LINE ระบุคุณสมบัติได้</li>
-    </ul>
-  </details>
   </div>
   <p class="sw-foot">© 2026 SANWA · Marketing Online</p>
 </div>
