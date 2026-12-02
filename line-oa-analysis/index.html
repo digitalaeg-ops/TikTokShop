@@ -1127,12 +1127,12 @@ dash.draw('blkCompare', function (el) {
   var yv = d3.scaleLinear().domain([0, Math.max(0.5, d3.max(D, function (d) { return d.v || 0; }))]).nice().range([H - mb, mt]);
   var tp = SW.tip(el);
   var g = svg.selectAll('g.b').data(D).join('g').attr('class', 'b').attr('transform', function (d) { return 'translate(' + x(d.g) + ',0)'; })
-    .on('pointermove', function (ev, d) { tp.show(ev, [d.label, d.v === null ? 'ไม่มีข้อมูล' : 'บล็อกเฉลี่ย ' + d.v.toFixed(2) + ' คน/วัน', SW.num(d.days) + ' วัน']); })
+    .on('pointermove', function (ev, d) { tp.show(ev, [d.label, d.v === null ? 'ไม่มีข้อมูล' : 'บล็อกเฉลี่ย ' + d.v.toFixed(2) + ' คน ต่อวัน', SW.num(d.days) + ' วัน']); })
     .on('pointerleave', function () { tp.hide(); });
   g.append('rect').attr('width', x.bandwidth()).attr('rx', 4)
     .attr('y', function (d) { return yv(d.v || 0); }).attr('height', function (d) { return yv(0) - yv(d.v || 0); }).style('fill', function (d) { return d.color; });
   g.append('text').attr('class', 'sw-lbl').attr('text-anchor', 'middle').attr('x', x.bandwidth() / 2).attr('y', function (d) { return yv(d.v || 0) - 6; })
-    .text(function (d) { return d.v === null ? '—' : d.v.toFixed(2); });
+    .text(function (d) { return d.v === null ? '—' : d.v.toFixed(2) + ' คน'; });
   g.append('text').attr('class', 'sw-lbl-m').attr('text-anchor', 'middle').attr('x', x.bandwidth() / 2).attr('y', H - mb + 16)
     .text(function (d) { return { quiet: 'วันปกติ', d0: 'วันส่ง', d1: 'วันถัดไป' }[d.g]; });
 });
@@ -1152,7 +1152,9 @@ dash.draw('blkYear', function (el) {
     .on('pointermove', function (ev, d) { tp.show(ev, ['ปี ' + d.y, 'บล็อก ' + d.v.toFixed(2) + ' ต่อผู้รับ 1,000 คน', 'ส่ง ' + SW.num(d.n) + ' วัน · บล็อก ' + SW.num(d.b) + ' คน']); })
     .on('pointerleave', function () { tp.hide(); });
   g.append('rect').attr('width', x.bandwidth()).attr('rx', 3).attr('y', function (d) { return yv(d.v); }).attr('height', function (d) { return yv(0) - yv(d.v); }).style('fill', '#E24C46');
-  g.append('text').attr('class', 'sw-lbl').attr('text-anchor', 'middle').attr('x', x.bandwidth() / 2).attr('y', function (d) { return yv(d.v) - 5; }).text(function (d) { return d.v.toFixed(2); });
+  var unitFits = SW.textW(svg, '0.00 คน', 'sw-lbl') <= x.step() - 2;
+  if (!unitFits) svg.append('text').attr('class', 'sw-lbl-m').attr('text-anchor', 'end').attr('x', W).attr('y', 10).text('หน่วย: คน');
+  g.append('text').attr('class', 'sw-lbl').attr('text-anchor', 'middle').attr('x', x.bandwidth() / 2).attr('y', function (d) { return yv(d.v) - 5; }).text(function (d) { return d.v.toFixed(2) + (unitFits ? ' คน' : ''); });
 });
 
 dash.draw('blkType', function (el) {
@@ -1164,7 +1166,7 @@ dash.draw('blkType', function (el) {
   if (!D.length) { var e = document.createElement('p'); e.className = 'sw-note'; e.textContent = 'ไม่มีข้อมูลในช่วงที่เลือก'; el.appendChild(e); return; }
   var full = SWblk.h(el), rowH = Math.max(38, Math.min(64, (full - 6) / D.length)), H = Math.max(D.length * rowH + 6, el.clientHeight > 200 && window.matchMedia('(min-width: 1400px)').matches ? full : 0), o = SW.svg(el, H, 'กราฟแท่งบล็อกต่อผู้รับ 1,000 คน แยกตามประเภทบรอดแคสต์'), svg = o.s, W = o.W;
   var lw = Math.min(W * 0.45, d3.max(D, function (d) { return SW.textW(svg, d.label, 'sw-lbl-m'); }) + 10);
-  var vw = SW.textW(svg, '0.00 (000 วัน)', 'sw-lbl') + 6;
+  var vw = SW.textW(svg, '0.00 คน (000 วัน)', 'sw-lbl') + 6;
   var x = d3.scaleLinear().domain([0, d3.max(D, function (d) { return d.v; })]).range([0, Math.max(10, W - lw - vw)]);
   var top0 = Math.max(0, (H - D.length * rowH) / 2), yb = d3.scaleBand().domain(D.map(function (d) { return d.g; })).range([top0, top0 + D.length * rowH]).padding(0.28);
   var tp = SW.tip(el);
@@ -1174,7 +1176,7 @@ dash.draw('blkType', function (el) {
   g.append('text').attr('class', 'sw-lbl-m').attr('x', 0).attr('y', yb.bandwidth() / 2).attr('dy', '0.35em').text(function (d) { return d.label; });
   g.append('rect').attr('x', lw).attr('width', function (d) { return Math.max(1, x(d.v)); }).attr('height', yb.bandwidth()).attr('rx', 3).style('fill', function (d) { return SWblk.TCOL[d.g]; });
   g.append('text').attr('class', 'sw-lbl').attr('x', function (d) { return lw + x(d.v) + 5; }).attr('y', yb.bandwidth() / 2).attr('dy', '0.35em')
-    .text(function (d) { return d.v.toFixed(2) + ' (' + d.n + ' วัน)'; });
+    .text(function (d) { return d.v.toFixed(2) + ' คน (' + d.n + ' วัน)'; });
 });
 </script>
 
