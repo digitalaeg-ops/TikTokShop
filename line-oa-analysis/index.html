@@ -126,6 +126,7 @@ window.dash = (function () {
   .sw-dn { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
   .sw-dn-h { align-self: stretch; text-align: center; font-weight: 600; font-size: 13px; color: var(--ink); }
   .sw-dn svg { display: block; overflow: visible; }
+  .sw-dn-pct { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
   .sw-dn-num { font-size: 22px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
   .sw-dn-l { list-style: none; margin: 0; padding: 0; align-self: stretch; display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; }
   .sw-dn-l .t { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
@@ -403,8 +404,9 @@ window.dash = (function () {
     </div>
     <div class="sw-card sw-wide" id="fig-fmt-perf">
       <h3>ผลตามรูปแบบข้อความ LINE แยกประเภทเนื้อหา</h3>
+      <div class="sw-legend"><span><i class="sw-sw" style="background:#234E9C"></i>Card message</span><span><i class="sw-sw" style="background:#0AA89E"></i>Rich message</span><span><i class="sw-sw" style="background:#7ED3CC"></i>Rich video</span><span><i class="sw-sw" style="background:#d5dbe6"></i>รูปภาพ</span></div>
       <div class="sw-chart" data-draw="fmtDonuts" data-source="bc_fmt_type"></div>
-      <span class="sw-note">สัดส่วนตามจำนวนครั้งที่ส่ง · ชี้ที่กราฟเพื่อดูรายละเอียด · ใช้ช่วงเวลาที่เลือกด้านบน · CTR และคลิกต่อคนเปิดคิดจากบรอดแคสต์ที่ LINE แสดงยอดคลิก (ตั้งแต่ 20 คนขึ้นไป) · Rich video มียอดคลิกให้ดูเพียง 2 ครั้ง</span>
+      <span class="sw-note">สัดส่วนตามจำนวนครั้งที่ส่ง · ชี้ที่กราฟเพื่อดูจำนวนครั้ง อัตราเปิดอ่าน CTR และคลิกต่อคนเปิด · ใช้ช่วงเวลาที่เลือกด้านบน · CTR และคลิกต่อคนเปิดคิดจากบรอดแคสต์ที่ LINE แสดงยอดคลิก (ตั้งแต่ 20 คนขึ้นไป) · Rich video มียอดคลิกให้ดูเพียง 2 ครั้ง</span>
     </div>
   </div>
 
@@ -1088,7 +1090,7 @@ dash.draw('fmtDonuts', function (el) {
     var h = document.createElement('div'); h.className = 'sw-dn-h'; h.textContent = g[1]; cell.appendChild(h);
     if (!R.length) { var e = document.createElement('p'); e.className = 'sw-note'; e.textContent = 'ไม่มีบรอดแคสต์ในช่วงที่เลือก'; cell.appendChild(e); return; }
     var tot = d3.sum(R, function (d) { return +d.broadcasts; });
-    var S = Math.round(Math.max(120, Math.min(170, cell.clientWidth || 170))), r = S / 2;
+    var S = Math.round(Math.max(140, Math.min(210, cell.clientWidth || 210))), r = S / 2;
     var svg = d3.select(cell).append('svg').attr('width', S).attr('height', S).attr('viewBox', '0 0 ' + S + ' ' + S)
       .attr('role', 'img').attr('aria-label', 'กราฟโดนัทสัดส่วนรูปแบบข้อความ LINE ของ ' + g[1]);
     var gg = svg.append('g').attr('transform', 'translate(' + r + ',' + r + ')');
@@ -1098,21 +1100,14 @@ dash.draw('fmtDonuts', function (el) {
       .style('fill', function (d) { return SWfmt.COL[d.data.fmt]; }).style('stroke', 'var(--surface)').style('stroke-width', 1)
       .on('pointermove', function (ev, d) { tp.show(ev, tipLines(d.data, tot)); })
       .on('pointerleave', function () { tp.hide(); });
+    var lab = d3.arc().innerRadius(r * 0.81).outerRadius(r * 0.81);
+    gg.selectAll('text.sw-dn-pct').data(arcs.filter(function (a) { return a.endAngle - a.startAngle >= 0.32; })).join('text')
+      .attr('class', 'sw-dn-pct').attr('text-anchor', 'middle').attr('dy', '0.35em')
+      .attr('transform', function (a) { return 'translate(' + lab.centroid(a) + ')'; })
+      .style('fill', function (a) { return a.data.fmt === 'Card' || a.data.fmt === 'Rich' ? '#fff' : 'var(--ink)'; })
+      .text(function (a) { return Math.round(a.data.broadcasts / tot * 100) + '%'; });
     gg.append('text').attr('class', 'sw-dn-num').attr('text-anchor', 'middle').attr('dy', '0.05em').text(SW.num(tot));
     gg.append('text').attr('class', 'sw-lbl-m').attr('text-anchor', 'middle').attr('dy', '1.45em').text('ครั้ง');
-    var ul = document.createElement('ul'); ul.className = 'sw-dn-l'; cell.appendChild(ul);
-    R.forEach(function (d) {
-      var li = document.createElement('li');
-      var top = document.createElement('div'); top.className = 't';
-      var sw = document.createElement('i'); sw.className = 'sw-fmt-sw'; sw.style.background = SWfmt.COL[d.fmt];
-      var b = document.createElement('b'); b.textContent = name(d);
-      var n = document.createElement('span'); var pp = d.broadcasts / tot * 100; n.textContent = SW.num(d.broadcasts) + ' ครั้ง · ' + (pp > 0 && pp < 1 ? '<1' : Math.round(pp)) + '%';
-      top.append(sw, b, n);
-      var m = document.createElement('div'); m.className = 'm';
-      m.textContent = 'เปิดอ่าน ' + SW.pct(d.open_rate, 1) + ' · CTR ' + (SW.bad(d.ctr) ? '—' : SW.pct(d.ctr, 2)) +
-        ' · คลิกต่อคนเปิด ' + (SW.bad(d.click_to_open) ? '—' : SW.pct(d.click_to_open, 1));
-      li.append(top, m); ul.appendChild(li);
-    });
   });
 });
 </script>
